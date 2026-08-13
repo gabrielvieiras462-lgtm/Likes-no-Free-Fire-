@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Troca de Likes FF</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #10131a;
+      color: white;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+    }
+
+    .card {
+      background: #1b202b;
+      padding: 20px;
+      border-radius: 18px;
+      margin-bottom: 15px;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 6px 0;
+      border: none;
+      border-radius: 10px;
+      background: #292f3b;
+      color: white;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .add {
+      background: #ffb300;
+    }
+
+    .sortear {
+      background: #2196f3;
+      color: white;
+    }
+
+    .copiar {
+      background: #35b86b;
+      color: white;
+    }
+
+    .limpar {
+      background: #d63b3b;
+      color: white;
+    }
+
+    .participante,
+    .resultado {
+      background: #272d39;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+
+    .resultado {
+      line-height: 1.5;
+    }
+
+    .pequeno {
+      color: #aeb6c4;
+      font-size: 13px;
+    }
+
+    #resultadoBox {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="card">
+    <h1>🔥 Troca de Likes FF</h1>
+
+    <p class="pequeno">
+      Organizador de troca de curtidas entre participantes.
+    </p>
+
+    <input id="nick" placeholder="Nick do Free Fire">
+    <input id="id" placeholder="ID do Free Fire">
+
+    <button class="add" onclick="adicionar()">
+      ➕ Adicionar participante
+    </button>
+  </div>
+
+
+  <div class="card">
+
+    <h2>
+      Participantes:
+      <span id="quantidade">0</span>
+    </h2>
+
+    <div id="lista"></div>
+
+    <button class="sortear" onclick="sortear()">
+      🔄 Sortear troca de likes
+    </button>
+
+    <button class="limpar" onclick="limpar()">
+      🗑️ Limpar participantes
+    </button>
+
+  </div>
+
+
+  <div class="card" id="resultadoBox">
+
+    <h2>📋 Resultado</h2>
+
+    <div id="resultado"></div>
+
+    <button class="copiar" onclick="copiar()">
+      📋 Copiar lista
+    </button>
+
+  </div>
+
+</div>
+
+
+<script>
+
+let participantes =
+  JSON.parse(localStorage.getItem("participantesFF")) || [];
+
+let textoResultado = "";
+
+
+function salvar() {
+
+  localStorage.setItem(
+    "participantesFF",
+    JSON.stringify(participantes)
+  );
+
+}
+
+
+function adicionar() {
+
+  const nick =
+    document.getElementById("nick").value.trim();
+
+  const id =
+    document.getElementById("id").value.trim();
+
+
+  if (!nick || !id) {
+
+    alert("Digite o nick e o ID.");
+
+    return;
+
+  }
+
+
+  participantes.push({
+    nick: nick,
+    id: id
+  });
+
+
+  salvar();
+
+  document.getElementById("nick").value = "";
+  document.getElementById("id").value = "";
+
+  mostrarParticipantes();
+
+}
+
+
+function remover(index) {
+
+  participantes.splice(index, 1);
+
+  salvar();
+
+  mostrarParticipantes();
+
+}
+
+
+function mostrarParticipantes() {
+
+  const lista =
+    document.getElementById("lista");
+
+  document.getElementById("quantidade")
+    .textContent = participantes.length;
+
+
+  lista.innerHTML = "";
+
+
+  if (participantes.length === 0) {
+
+    lista.innerHTML =
+      '<p class="pequeno">Nenhum participante.</p>';
+
+    return;
+
+  }
+
+
+  participantes.forEach((p, index) => {
+
+    const div =
+      document.createElement("div");
+
+    div.className = "participante";
+
+
+    div.innerHTML = `
+      <b>${escapar(p.nick)}</b>
+      <br>
+      <span class="pequeno">
+        ID: ${escapar(p.id)}
+      </span>
+
+      <br>
+
+      <button
+        class="limpar"
+        onclick="remover(${index})">
+        Remover
+      </button>
+    `;
+
+
+    lista.appendChild(div);
+
+  });
+
+}
+
+
+function sortear() {
+
+  if (participantes.length < 2) {
+
+    alert(
+      "Você precisa adicionar pelo menos 2 participantes."
+    );
+
+    return;
+
+  }
+
+
+  let sorteados =
+    [...participantes];
+
+
+  for (
+    let i = sorteados.length - 1;
+    i > 0;
+    i--
+  ) {
+
+    const j =
+      Math.floor(Math.random() * (i + 1));
+
+
+    [
+      sorteados[i],
+      sorteados[j]
+    ] =
+    [
+      sorteados[j],
+      sorteados[i]
+    ];
+
+  }
+
+
+  let resultados = [];
+
+
+  participantes.forEach((p, i) => {
+
+    const alvo =
+      sorteados[(i + 1) % sorteados.length];
+
+
+    resultados.push({
+      pessoa: p,
+      alvo: alvo
+    });
+
+  });
+
+
+  const resultado =
+    document.getElementById("resultado");
+
+
+  resultado.innerHTML = "";
+
+  textoResultado = "";
+
+
+  resultados.forEach(r => {
+
+    resultado.innerHTML += `
+      <div class="resultado">
+
+        👤 <b>${escapar(r.pessoa.nick)}</b>
+
+        deve curtir:
+
+        <br><br>
+
+        ❤️ <b>${escapar(r.alvo.nick)}</b>
+
+        <br>
+
+        ID:
+        <b>${escapar(r.alvo.id)}</b>
+
+      </div>
+    `;
+
+
+    textoResultado +=
+      `${r.pessoa.nick} → curtir ${r.alvo.nick} (ID: ${r.alvo.id})\n`;
+
+  });
+
+
+  document.getElementById("resultadoBox")
+    .style.display = "block";
+
+}
+
+
+async function copiar() {
+
+  try {
+
+    await navigator.clipboard.writeText(
+      textoResultado
+    );
+
+    alert("Lista copiada!");
+
+  } catch (erro) {
+
+    alert(textoResultado);
+
+  }
+
+}
+
+
+function limpar() {
+
+  if (
+    !confirm(
+      "Tem certeza que deseja apagar todos os participantes?"
+    )
+  ) {
+
+    return;
+
+  }
+
+
+  participantes = [];
+
+  salvar();
+
+  mostrarParticipantes();
+
+
+  document.getElementById("resultadoBox")
+    .style.display = "none";
+
+}
+
+
+function escapar(texto) {
+
+  return String(texto)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+
+}
+
+
+mostrarParticipantes();
+
+</script>
+
+</body>
+</html>
